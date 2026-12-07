@@ -1,5 +1,5 @@
 
-name: TaskFlow CI
+name: TaskFlow CI and Docker Publish
 
 on:
   push:
@@ -8,6 +8,10 @@ on:
   pull_request:
     branches:
       - main
+
+permissions:
+  contents: read
+  packages: write
 
 jobs:
   build:
@@ -23,14 +27,29 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
+        run: pip install -r requirements.txt
 
       - name: Check Python syntax
-        run: |
-          python -m compileall -q app.py
+        run: python -m compileall -q app.py
 
       - name: Build Docker image
-        run: |
-          docker build -t taskflow-api:test .
+        run: docker build -t taskflow-api:test .
+
+      - name: Log in to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image
+        if: github.event_name == 'push'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/masud427/taskflow-api:latest
+            ghcr.io/masud427/taskflow-api:${{ github.sha }}
 
