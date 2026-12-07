@@ -9,7 +9,7 @@ next_id = 1
 
 @app.route("/")
 def home():
-    return jsonify({"message": "Welcome to TaskFlow API"})
+    return jsonify({"message": "Welcome to TaskFlow API  - Version 2 "})
 
 
 @app.route("/tasks", methods=["GET"])
